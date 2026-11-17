@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>What Milo Thinks — AI Edition | Behavioral Chat Forensics</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          serif: ['Instrument Serif', 'Georgia', 'serif'],
+          sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        colors: {
+          parchment: '#FAF6F0', parchmentDeep: '#F3ECE1', parchmentCard: '#FFFDF9',
+          espresso: '#191715', stoneMuted: '#6E665E', hairline: '#E4DDD1',
+          terracotta: '#D94E34', terracottaDark: '#B83B24', amberWarm: '#D9822B',
+          sage: '#2E6F40', nightBg: '#0C0A09', nightCard: '#141210', nightBorder: '#1F1A17',
+          ink: '#111827', slate: '#6B7280'
+        },
+        animation: {
+          'scan': 'scan 2.8s ease-in-out infinite',
+          'float': 'float 3s ease-in-out infinite',
+          'glow': 'glow 2s ease-in-out infinite',
+          'fade-in': 'fadeIn 0.6s var(--ease) both',
+          'scale-in': 'scaleIn 0.5s var(--ease) both',
+          'report-fade-up': 'reportFadeUp 0.65s var(--ease) both',
+          'marquee-left': 'marqueeLeft 46s linear infinite',
+          'counter-roll': 'counterRoll 0.6s var(--ease) both',
+          'bar-fill': 'barFill 1.1s var(--ease) both',
+          'orbit-0': 'orbitEmoji0 4s linear infinite',
+          'orbit-1': 'orbitEmoji1 4s linear infinite',
+          'orbit-2': 'orbitEmoji2 4s linear infinite',
+          'orbit-3': 'orbitEmoji3 4s linear infinite',
+        },
+        keyframes: {
+          scan: { '0%': { top: '5%', opacity: '1' }, '50%': { top: '92%', opacity: '.9' }, '100%': { top: '5%', opacity: '1' } },
+          float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+          glow: { '0%,100%': { boxShadow: '0 0 20px rgba(229,81,58,.3)' }, '50%': { boxShadow: '0 0 48px rgba(229,81,58,.6)' } },
+          fadeIn: { from: { opacity: '0' }, to: { opacity: '1' } },
+          scaleIn: { from: { opacity: '0', transform: 'scale(.9)' }, to: { opacity: '1', transform: 'scale(1)' } },
+          reportFadeUp: { from: { opacity: '0', transform: 'translateY(28px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+          marqueeLeft: { '0%': { transform: 'translateX(0%)' }, '100%': { transform: 'translateX(-50%)' } },
+          counterRoll: { from: { transform: 'translateY(16px)', opacity: '0' }, to: { transform: 'translateY(0)', opacity: '1' } },
+          barFill: { from: { width: '0 !important', opacity: '0' } },
+          orbitEmoji0: { '0%': { transform: 'rotate(0deg) translateX(72px) rotate(0deg)' }, '100%': { transform: 'rotate(360deg) translateX(72px) rotate(-360deg)' } },
+          orbitEmoji1: { '0%': { transform: 'rotate(90deg) translateX(76px) rotate(-90deg)' }, '100%': { transform: 'rotate(450deg) translateX(76px) rotate(-450deg)' } },
+          orbitEmoji2: { '0%': { transform: 'rotate(180deg) translateX(72px) rotate(-180deg)' }, '100%': { transform: 'rotate(540deg) translateX(72px) rotate(-540deg)' } },
+          orbitEmoji3: { '0%': { transform: 'rotate(270deg) translateX(76px) rotate(-270deg)' }, '100%': { transform: 'rotate(630deg) translateX(76px) rotate(-630deg)' } },
+          sweep: { '0%': { left: '-12%' }, '100%': { left: '112%' } },
+          nodePulse: { '0%,100%': { transform: 'scale(1)', opacity: '1' }, '50%': { transform: 'scale(1.25)', opacity: '.85' } },
+        }
+      }
+    }
+  };
+</script>
+<style>
+  :root {
+    --bg: #0C0A09; --bg2: #111009; --card: #161310; --card2: #1C1815;
+    --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.12);
+    --text: #F5EDE0; --muted: #8A7F74; --muted2: #5A524A;
+    --terra: #E5513A; --terra2: #FF6B4A; --amber: #E8923A;
+    --sage: #3D8B5A; --mono: 'JetBrains Mono', monospace;
+    --ease: cubic-bezier(0.16,1,0.3,1);
+    --report-bg: #FAF6F0; --report-card: #FFFDF9; --report-text: #191715;
+    --report-muted: #6E665E; --report-border: #E4DDD1; --report-terra: #D94E34;
+  }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  button, a, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  *{ box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(229,81,58,.06) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 60% at 90% 100%, rgba(61,139,90,.04) 0%, transparent 55%);
+    color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden; min-height: 100vh;
+  }
+  body.light { --bg: #FAF6F0; --bg2: #F3ECE1; --card: #FFFDF9; --card2: #F3ECE1;
+    --line: rgba(25,23,21,.06); --line2: rgba(25,23,21,.1); --text: #191715;
+    --muted: #6E665E; --muted2: #8A7F74; --terra: #D94E34; --terra2: #D94E34; --amber: #D9822B; --sage: #2E6F40; }
+  body.light { background: var(--bg); color: var(--text); }
+  html.dark body { background: var(--bg); color: var(--text); }
+
+  /* ── NOISE GRAIN ── */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+    opacity: .4;
+  }
+  body.light::before { opacity: .15; }
+
+  /* ── TYPOGRAPHY ── */
+  .font-serif { font-family: 'Instrument Serif', Georgia, serif; }
+  .font-mono  { font-family: var(--mono); }
+  .text-gradient {
+    background: linear-gradient(135deg, var(--terra2) 0%, var(--amber) 60%, #FFD580 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  body.light .text-gradient { background: linear-gradient(135deg, #B83B24 0%, #D9822B 60%, #C0562A 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+  /* ── GLASS CARDS ── */
+  .glass { background: rgba(22,19,16,.85); backdrop-filter: blur(24px); border: 1px solid var(--line2); border-radius: 20px; }
+  .glass-sm { background: rgba(28,24,21,.9); backdrop-filter: blur(16px); border: 1px solid var(--line); border-radius: 14px; }
+  body.light .glass { background: rgba(255,255,255,.75); backdrop-filter: blur(20px); border: 1px solid rgba(25,23,21,.08); color: var(--text); }
+  body.light .glass-sm { background: rgba(255,255,255,.85); border: 1px solid rgba(25,23,21,.12); }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--terra) 0%, var(--terra2) 100%);
+    color: #fff; font-weight: 700; border-radius: 100px;
+    transition: all .25s var(--ease); position: relative; overflow: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.15) 0%, transparent 100%);
+    opacity: 0; transition: opacity .2s;
+  }
+  .btn-primary:hover::after { opacity: 1; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(229,81,58,.4); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: rgba(255,255,255,.06); border: 1px solid var(--line2);
+    color: var(--text); font-weight: 600; border-radius: 100px;
+    transition: all .2s var(--ease);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); }
+  body.light .btn-ghost { background: rgba(25,23,21,.05); border: 1px solid rgba(25,23,21,.18); color: var(--text); }
+  body.light .btn-ghost:hover { background: rgba(25,23,21,.1); }
+
+  /* ── EVIDENCE CHIPS ── */
+  .evidence-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 10px; border-radius: 100px;
+    font-family: var(--mono); font-size: .72rem;
+    background: rgba(229,81,58,.12); color: var(--terra2);
+    border: 1px solid rgba(229,81,58,.25); cursor: pointer;
+    transition: all .2s var(--ease);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .evidence-chip:hover { background: var(--terra); color: #fff; transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 16px rgba(229,81,58,.35); }
+  body.light .evidence-chip { background: rgba(217,78,52,.14); color: #B83B24; border-color: rgba(217,78,52,.32); }
+  body.light .evidence-chip:hover { background: #B83B24; color: #fff; }
+
+  /* ── CHAT BUBBLES ── */
+  .wa-bubble-out {
+    background: linear-gradient(135deg, #1a4a3a, #0d3028);
+    color: #E9EDEF; border-radius: 16px 16px 4px 16px;
+    border: 1px solid rgba(37,211,102,.15);
+  }
+  .wa-bubble-in {
+    background: rgba(255,255,255,.06); border: 1px solid var(--line2);
+    color: var(--text); border-radius: 16px 16px 16px 4px;
+  }
+  body.light .wa-bubble-out { background: linear-gradient(135deg, #2E6F40, #1F5C36); color: #191715; border-color: rgba(61,139,90,.35); }
+  body.light .wa-bubble-in { background: rgba(25,23,21,.06); border: 1px solid rgba(25,23,21,.14); color: var(--text); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 1; transform: translateY(0); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .reveal.reveal-hidden { opacity: 0; transform: translateY(28px); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left { opacity: 1; transform: translateX(0); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .reveal-left.reveal-hidden { opacity: 0; transform: translateX(-32px); }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right { opacity: 1; transform: translateX(0); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .reveal-right.reveal-hidden { opacity: 0; transform: translateX(32px); }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+  .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+  /* ── MARQUEE ── */
+  @keyframes marqueeLeft { to { transform: translateX(-50%); } }
+  .marquee-track { display: flex; width: max-content; animation: marqueeLeft 48s linear infinite; }
+  .marquee-track:hover { animation-play-state: paused; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+  @keyframes glow { 0%,100%{box-shadow:0 0 20px rgba(229,81,58,.3)} 50%{box-shadow:0 0 48px rgba(229,81,58,.6)} }
+  @keyframes scan { 0%{top:5%;opacity:1} 50%{top:92%;opacity:.9} 100%{top:5%;opacity:1} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes counterRoll { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
+  @keyframes reportFadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes paywallGlow { 0%,100%{box-shadow:0 0 16px rgba(56,189,248,.35)} 50%{box-shadow:0 0 36px rgba(56,189,248,.7)} }
+
+  .anim-fadein  { animation: fadeIn .6s var(--ease) both; }
+  .anim-scaleIn { animation: scaleIn .5s var(--ease) both; }
+  .laser-scanline {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent 0%, #38bdf8 50%, transparent 100%);
+    box-shadow: 0 0 12px 3px rgba(56,189,248,.5);
+    z-index: 25; pointer-events: none; animation: scan 2.8s ease-in-out infinite;
+  }
+
+  /* ── HEATMAP ── */
+  .heat-lvl-0{background:#1A1510}.heat-lvl-1{background:#5C2A1A}.heat-lvl-2{background:#A03D20}.heat-lvl-3{background:#D95025}.heat-lvl-4{background:#FF6B4A;box-shadow:0 0 6px rgba(255,107,74,.7)}
+  body.light .heat-lvl-0{background:#F3ECE1}.body.light .heat-lvl-1{background:#D9A891}.body.light .heat-lvl-2{background:#E5957A}.body.light .heat-lvl-3{background:#D95025}.body.light .heat-lvl-4{background:#FF6B4A;box-shadow:0 0 6px rgba(255,107,74,.7)}
+
+  /* ── PAYWALL ── */
+  .paywall-blur { filter: blur(5px); user-select: none; pointer-events: none; opacity: .5; }
+  .paywall-glow { animation: paywallGlow 2.5s ease-in-out infinite; }
+
+  /* ── EFFORT BARS ── */
+  @keyframes barFill { from { width: 0 !important; opacity: 0; } }
+  .effort-bar-animate { animation: barFill 1.1s var(--ease) .4s both; }
+  @keyframes counterPunch { 0%{transform:scale(1)} 40%{transform:scale(1.1)} 100%{transform:scale(1)} }
+  .counter-punch { animation: counterPunch .4s var(--ease); }
+
+  /* ── UPLOAD ZONE ── */
+  .upload-zone {
+    border: 2px dashed rgba(229,81,58,.3); border-radius: 16px;
+    transition: all .25s var(--ease); cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--terra); background: rgba(229,81,58,.06);
+  }
+  .fluid-wave-card {
+    background: linear-gradient(135deg, #E5513A, #FF9F0A, #EC4899, #8B5CF6);
+    background-size: 300% 300%;
+    animation: fluidWave 8s ease infinite;
+  }
+  @keyframes fluidWave { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+  /* ── CATEGORY PILLS ── */
+  .cat-pill {
+    padding: 10px 18px; border-radius: 100px;
+    border: 1px solid var(--line2); background: rgba(255,255,255,.04);
+    font-size: .8rem; font-weight: 600; color: var(--muted);
+    cursor: pointer; transition: all .2s var(--ease); white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cat-pill:hover, .cat-pill.active {
+    background: rgba(229,81,58,.12); border-color: rgba(229,81,58,.4);
+    color: var(--terra2); transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(229,81,58,.2);
+  }
+
+  /* ── CHAT BUBBLE HOVER ── */
+  .chat-bubble-item { transition: all .2s var(--ease); }
+  .chat-bubble-item:hover { transform: scale(1.015); }
+  .chat-bubble-active { outline: 2px solid var(--terra2); outline-offset: 2px; border-radius: 12px; }
+
+  /* ── FUNNEL PROGRESS ── */
+  #funnelProgressBar { background: linear-gradient(90deg, var(--terra), var(--amber)); }
+
+  /* ── PRINT ── */
+  @media print {
+    header, #hero-section, #categories-section, #apps-section, #counters-section, #wall-of-love, #studio-uploader, footer, .no-print { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    #milo-report-section { display: block !important; }
+  }
+
+  /* ── ORBIT PARTICLES ── */
+  @keyframes orbitEmoji0 { 0%{transform:rotate(0deg) translateX(72px) rotate(0deg)} 100%{transform:rotate(360deg) translateX(72px) rotate(-360deg)} }
+  @keyframes orbitEmoji1 { 0%{transform:rotate(90deg) translateX(76px) rotate(-90deg)} 100%{transform:rotate(450deg) translateX(76px) rotate(-450deg)} }
+  @keyframes orbitEmoji2 { 0%{transform:rotate(180deg) translateX(72px) rotate(-180deg)} 100%{transform:rotate(540deg) translateX(72px) rotate(-540deg)} }
+  @keyframes orbitEmoji3 { 0%{transform:rotate(270deg) translateX(76px) rotate(-270deg)} 100%{transform:rotate(630deg) translateX(76px) rotate(-630deg)} }
+  .orbit-particle-0{animation:orbitEmoji0 4s linear infinite}
+  .orbit-particle-1{animation:orbitEmoji1 4s linear infinite}
+  .orbit-particle-2{animation:orbitEmoji2 4s linear infinite}
+  .orbit-particle-3{animation:orbitEmoji3 4s linear infinite}
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ── SELECTION ── */
+  ::selection { background: rgba(229,81,58,.3); color: #fff; }
+
+  /* ── REPORT SECTION LIGHT OVERRIDES ── */
+  #milo-report-section {
+    background: #FAF6F0; color: #191715;
+    --bg-card: #FFFDF9; --border-hairline: #E4DDD1;
+    --text-primary: #191715; --text-muted: #6E665E;
+    --accent-terra: #D94E34;
+  }
+  #milo-report-section .evidence-chip {
+    background: rgba(217,78,52,.11); color: #D94E34;
+    border-color: rgba(217,78,52,.28);
+  }
+
+  /* ── AI MODEL TIMELINE ── */
+  .ai-timeline { position: relative; height: 140px; border-radius: 16px; overflow: hidden; background: #0A0807; border: 1px solid var(--line2); }
+  body.light .ai-timeline { background: #F3ECE1; border: 1px solid rgba(25,23,21,.14); }
+  .ai-track { position: absolute; inset: 0; display: flex; align-items: center; gap: 10px; padding: 18px 24px; overflow-x: auto; scrollbar-width: none; }
+  .ai-track::-webkit-scrollbar { display: none; }
+  .ai-node {
+    position: relative; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center;
+    font-size: 14px; cursor: default; transition: transform .2s, box-shadow .2s, border-color .2s;
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  }
+  body.light .ai-node { border-color: rgba(25,23,21,.18); box-shadow: 0 2px 6px rgba(0,0,0,.1); color: #191715; }
+  .ai-node.out { background: #2E6F40; border-color: #3D8B5A; color: #fff; }
+  .ai-node.in { background: #D94E34; border-color: #F2826B; color: #fff; }
+  .ai-node.active { transform: scale(1.35); box-shadow: 0 0 0 8px rgba(229,81,58,.35), 0 0 20px rgba(229,81,58,.5); border-color: var(--terra2); z-index: 10; animation: nodePulse 1s ease-in-out infinite; }
+  .ai-node.active.out { background: #3D8B5A; }
+  .ai-node.active.in { background: var(--terra2); }
+  .ai-signal { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font-size: 10px; font-family: var(--mono); font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .ai-node.active .ai-signal { opacity: 1; z-index: 11; }
+  .ai-signal.hedge { background: #E8923A; color: #fff; }
+  .ai-signal.cold { background: #94A3B8; color: #fff; }
+  .ai-signal.darvo { background: #D94E34; color: #fff; }
+  .ai-signal.promise { background: #3D8B5A; color: #fff; }
+  .ai-signal.question { background: #6366F1; color: #fff; }
+  .ai-signal.late { background: #A855F7; color: #fff; }
+  .ai-scanline {
+    position: absolute; top: 0; bottom: 0; width: 3px; left: 0;
+    background: linear-gradient(to bottom, transparent, #38bdf8, transparent);
+    box-shadow: 0 0 14px rgba(56,189,248,.8), 0 0 30px rgba(56,189,248,.4);
+    z-index: 20; pointer-events: none; border-radius: 2px;
+    transform: translateX(-100%);
+  }
+  .ai-metrics { display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+  .ai-metric { flex: 1; min-width: 110px; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; text-align: center; }
+  body.light .ai-metric { background: rgba(25,23,21,.04); border: 1px solid rgba(25,23,21,.12); }
+  .ai-metric .val { display: block; font-family: var(--mono); font-size: 1.1rem; font-weight: 700; color: var(--terra2); }
+  .ai-metric .lab { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: 2px; }
+  body.light .ai-metric .lab { color: var(--muted2); }
+  .ai-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+
+  .funnel-card { transition: all .3s var(--ease); }
+  .funnel-card:hover { transform: translateY(-4px); }
+
+  /* ── TEASER CARDS ── */
+  .teaser-card { border-radius: 20px; border: 1px solid var(--line2); background: var(--card); overflow: hidden; transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+  .teaser-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+
+  /* ── SUBTLE GLASS TEXT ── */
+  .glass-text { background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+  /* ── AI REPORT SPECIFIC ── */
+  .ai-report-card {
+    background: linear-gradient(135deg, rgba(229,81,58,.08), rgba(229,81,58,.02));
+    border: 1px solid rgba(229,81,58,.18);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ai-report-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--terra), var(--amber));
+  }
+  .ai-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 100px;
+    font-family: var(--mono); font-size: .7rem;
+    background: linear-gradient(135deg, var(--terra), var(--amber));
+    color: #fff; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .ai-badge.pulse { animation: glow 2s ease-in-out infinite; }
+  .report-section { margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--report-border); }
+  #milo-report-section .report-section { border-bottom: 1px solid var(--report-border); }
+  .report-section h3 { font-size: 1.5rem; margin-bottom: 12px; font-family: 'Instrument Serif', Georgia, serif; }
+  .participant-card {
+    background: var(--report-card); border: 1px solid var(--report-border);
+    border-radius: 16px; padding: 20px; margin-bottom: 16px;
+  }
+  .participant-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .participant-name { font-family: 'Instrument Serif', Georgia, serif; font-size: 1.25rem; font-weight: 600; }
+  .participant-role { font-size: .75rem; padding: 4px 12px; border-radius: 100px; background: rgba(217,78,52,.12); color: #D94E34; font-weight: 600; }
+  .participant-note { color: var(--report-muted); line-height: 1.7; }
+  .blind-spot { font-size: .85rem; padding-top: 12px; border-top: 1px solid var(--report-border); color: var(--report-muted); }
+  .blind-spot strong { color: var(--report-text); }
+  .turning-point { font-style: italic; color: var(--report-text); line-height: 1.8; }
+  .advice { background: rgba(61,139,90,.1); border: 1px solid rgba(61,139,90,.2); border-radius: 12px; padding: 16px; color: var(--sage); line-height: 1.7; }
+  .paywall-overlay {
+    position: absolute; inset: 0;
+    background: rgba(250,246,240,.95); backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10; border-radius: 20px;
+  }
+  .paywall-content { text-align: center; padding: 32px; max-width: 400px; }
+  .paywall-content .lock-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+  .paywall-btn { margin-top: 20px; width: 100%; }
+</style>
+</head>
+<body class="relative">
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-3 px-5 py-3.5 rounded-full glass text-sm font-medium shadow-2xl transition-all">
+  <span class="w-2 h-2 rounded-full bg-terracotta animate-ping flex-shrink-0"></span>
+  <span id="toastText">Milo has finished reading your chat.</span>
+</div>
+
+<!-- STICKY HEADER -->
+<header class="sticky top-0 z-40 border-b border-white/[.06]" style="background:rgba(12,10,9,.88);backdrop-filter:blur(20px)">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+    <a href="#" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 rounded-2xl flex items-center justify-center transition group-hover:scale-105" style="background:rgba(229,81,58,.12);border:1px solid rgba(229,81,58,.25)">
+        <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 10C8 7.79086 9.79086 6 12 6H28C30.2091 6 32 7.79086 32 10V25C32 27.2091 30.2091 29 28 29H18L11.5 34V29H12C9.79086 29 8 27.2091 8 25V10Z" fill="rgba(229,81,58,.15)" stroke="#E5513A" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12.5 13.2C13.8 11.6 16.2 11.4 17.8 12.6" stroke="#FF6B4A" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M22.2 13.8H26.8" stroke="#F5EDE0" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="15.2" cy="18" r="3.4" fill="rgba(12,10,9,.8)" stroke="#E5513A" stroke-width="2"/>
+          <circle cx="15.2" cy="18" r="1.2" fill="#F5EDE0"/>
+          <path d="M12 19.5C10.8 21.5 10.8 24 12 26" stroke="#E5513A" stroke-width="1.3" stroke-dasharray="1.5 1.5" stroke-linecap="round"/>
+          <circle cx="24.5" cy="18" r="1.4" fill="#F5EDE0"/>
+          <path d="M16.5 23.5C18.8 25 21.8 24.8 24 23" stroke="#F5EDE0" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-serif text-xl sm:text-2xl leading-none" style="color:var(--text)">What Milo Thinks</div>
+        <div class="text-[10px] font-mono mt-0.5" style="color:var(--muted)">AI-Powered • Behavioral Chat Forensics</div>
+      </div>
+    </a>
+    <nav class="hidden lg:flex items-center gap-6 text-sm font-medium" style="color:var(--muted)">
+      <a href="#studio-uploader" class="hover:text-white transition">Try Milo AI</a>
+      <a href="#categories-section" class="hover:text-white transition">12 Chat Types</a>
+      <a href="#milo-report-section" class="hover:text-white transition">Sample Report</a>
+    </nav>
+    <div class="flex items-center gap-2.5">
+      <button id="themeToggleBtn" type="button" title="Toggle light mode" class="p-2.5 rounded-full btn-ghost text-sm">
+        <span id="themeToggleIcon">☀️</span>
+      </button>
+      <a href="#studio-uploader" class="btn-primary px-5 py-2.5 text-sm hidden sm:inline-flex items-center gap-1.5">
+        <span>Try It Now</span><span>→</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+
+<!-- HERO -->
+<section id="hero-section" class="pt-16 sm:pt-24 pb-16 text-center space-y-8 reveal d1">
+  <div class="inline-flex flex-wrap items-center justify-center gap-2.5 px-5 py-2.5 rounded-full text-base sm:text-lg" style="background:rgba(255,255,255,.04);border:1px solid var(--line2)">
+    <span>💔</span><span>💍</span><span>🌀</span><span>👀</span><span>💌</span><span>😂</span><span>🐐</span><span>🍻</span><span>💅</span><span>🎉</span><span>👵</span><span>👴</span><span>👨‍👩‍👧</span><span>🎂</span><span>🍝</span>
+  </div>
+  <div class="reveal d2 max-w-4xl mx-auto space-y-6">
+    <h1 class="font-serif text-5xl sm:text-7xl lg:text-[80px] leading-[1.02] tracking-tight" style="color:var(--text)">
+      Upload a chat.<br/>
+      <span class="text-gradient italic">Milo AI tells you what's really going on.</span>
+    </h1>
+    <p class="text-base sm:text-xl max-w-2xl mx-auto leading-relaxed" style="color:var(--muted)">
+      Milo reads every message and writes what he really thinks about everyone in it.
+      <strong style="color:var(--text)">Powered by Gemini 2.5 Flash</strong> — real AI analysis, zero cloud uploads of your messages.
+    </p>
+  </div>
+  <div class="reveal d3 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+    <a href="#studio-uploader" class="btn-primary w-full sm:w-auto px-8 py-4 text-base flex items-center justify-center gap-2">
+      <span>Try Milo AI — Upload Your Chat</span><span>→</span>
+    </a>
+    <a href="#categories-section" class="btn-ghost w-full sm:w-auto px-7 py-4 text-sm sm:text-base flex items-center justify-center gap-2">
+      <span>Not sure which chat? Pick a sample</span><span>↓</span>
+    </a>
+  </div>
+
+  <!-- Jamie Showcase -->
+  <div id="jamie-showcase" class="reveal d4 pt-8 text-left glass p-5 sm:p-7 rounded-2xl" style="background:rgba(255,255,255,.02);border:1px solid var(--line)">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+      <div class="lg:col-span-6 rounded-2xl overflow-hidden flex flex-col" style="background:rgba(10,8,7,.7);border:1px solid var(--line2)">
+        <div class="px-5 py-3.5 flex items-center justify-between" style="background:rgba(255,255,255,.03);border-bottom:1px solid var(--line)">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center font-serif text-lg font-bold" style="background:rgba(229,81,58,.15);color:var(--terra2)">J</div>
+            <div>
+              <div class="text-sm font-bold" style="color:var(--text)">Jamie</div>
+              <div class="text-[11px] font-mono" style="color:var(--muted)">Tap any message to see Milo's annotation</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,.06);color:var(--muted)">Thu, 14:06–14:54</span>
+        </div>
+        <div id="heroJamieChatList" class="p-4 sm:p-5 space-y-2.5 max-h-[460px] overflow-y-auto text-xs sm:text-[13px]"></div>
+      </div>
+      <div class="lg:col-span-6 flex flex-col justify-between rounded-2xl p-6 sm:p-7 space-y-6" style="background:rgba(255,255,255,.025);border:1px solid var(--line)">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest font-semibold" style="color:var(--terra2)">
+              <span class="w-2 h-2 rounded-full" style="background:var(--terra2);animation:glow 2s infinite"></span>
+              MILO'S MARGIN NOTE
+            </span>
+            <span id="marginNoteTimestamp" class="text-xs font-mono" style="color:var(--muted)">14:34</span>
+          </div>
+          <div class="p-4 rounded-2xl" style="background:rgba(229,81,58,.06);border:1px solid rgba(229,81,58,.18)">
+            <div class="text-[10px] font-mono uppercase" style="color:var(--muted)" id="marginNoteSpeaker">Jamie wrote:</div>
+            <div class="font-serif text-2xl sm:text-3xl italic mt-1" style="color:var(--text)" id="marginNoteQuote">"yeah should be!!"</div>
+          </div>
+          <div class="space-y-2.5">
+            <h3 class="font-serif text-2xl sm:text-3xl leading-snug" style="color:var(--text)" id="marginNoteHeadline">The Double-Exclamation Hedge</h3>
+            <p class="text-sm sm:text-base leading-relaxed" style="color:var(--muted)" id="marginNoteBody">
+              "Yeah should be!!" with two exclamation marks at 2:34 PM on a Thursday after you already booked a table for 8 is the universal battle cry of someone keeping their Saturday night open until a better offer fails to materialize.
+            </p>
+          </div>
+        </div>
+        <div class="space-y-4 pt-4" style="border-top:1px solid var(--line)">
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="p-3 rounded-2xl" style="background:rgba(255,255,255,.04);border:1px solid var(--line)">
+              <div class="text-[10px] font-mono uppercase" style="color:var(--muted)">DARVO FLIP</div>
+              <div class="font-serif text-xl sm:text-2xl" style="color:var(--terra2)">14:30</div>
+              <div class="text-[10px]" style="color:var(--muted)">"bit much"</div>
+            </div>
+            <div class="p-3 rounded-2xl" style="background:rgba(255,255,255,.04);border:1px solid var(--line)">
+              <div class="text-[10px] font-mono uppercase" style="color:var(--muted)">COLD "OK" BOMB</div>
+              <div class="font-serif text-xl sm:text-2xl" style="color:var(--text)">14:42</div>
+              <div class="text-[10px]" style="color:var(--muted)">Instant panic</div>
+            </div>
+            <div class="p-3 rounded-2xl" style="background:rgba(255,255,255,.04);border:1px solid var(--line)">
+              <div class="text-[10px] font-mono uppercase" style="color:var(--muted)">BROKEN PROMISE</div>
+              <div class="font-serif text-xl sm:text-2xl" style="color:var(--amber)">Tuesday</div>
+              <div class="text-[10px]" style="color:var(--muted)">Still no call</div>
+            </div>
+          </div>
+          <button id="loadJamieFullReportBtn" type="button" class="btn-primary w-full py-3.5 px-5 text-sm flex items-center justify-center gap-2">
+            <span>Read Milo's Full Unfiltered Report</span><span>↓</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 CATEGORIES -->
+<section id="categories-section" class="py-20 space-y-8 text-center">
+  <div class="reveal space-y-3 max-w-2xl mx-auto">
+    <span class="text-xs font-mono uppercase tracking-widest font-semibold" style="color:var(--terra2)">Instant Sample Conversations</span>
+    <h2 class="font-serif text-4xl sm:text-5xl" style="color:var(--text)">Not sure which chat to try?</h2>
+    <p class="text-sm sm:text-base" style="color:var(--muted)">
+      Tap any relationship dynamic below to load a realistic chat and watch Milo dissect everyone in it.
+    </p>
+  </div>
+  <div id="categoryPillsContainer" class="reveal d1 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 max-w-4xl mx-auto"></div>
+  <p class="reveal d2 font-serif italic text-xl" style="color:var(--muted)">…and any chat you upload yourself.</p>
+</section>
+
+<!-- APPS + COUNTERS -->
+<section id="apps-section" class="py-10 glass p-6 sm:p-10 reveal">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    <div class="lg:col-span-5 space-y-3 reveal-left">
+      <span class="text-xs font-mono uppercase tracking-widest font-semibold" style="color:var(--sage)">Universal Offline Parser</span>
+      <h2 class="font-serif text-3xl sm:text-4xl" style="color:var(--text)">Works with your chat app.</h2>
+      <p class="text-sm sm:text-base leading-relaxed" style="color:var(--muted)">
+        Export your conversation from any major messenger as a <code class="font-mono text-xs px-1.5 py-0.5 rounded" style="background:rgba(255,255,255,.08)">.txt</code>, <code class="font-mono text-xs px-1.5 py-0.5 rounded" style="background:rgba(255,255,255,.08)">.json</code>, or <code class="font-mono text-xs px-1.5 py-0.5 rounded" style="background:rgba(255,255,255,.08)">.csv</code> file — or paste the messages directly.
+      </p>
+      <button id="openExportGuideBtn" type="button" class="text-xs font-mono font-semibold pt-1 flex items-center gap-2 hover:underline" style="color:var(--terra2)">
+        How do I export a chat in 10 seconds? →
+      </button>
+    </div>
+    <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 reveal-right d1">
+      <div class="glass-sm p-4 flex items-center gap-3"><span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg font-bold" style="background:rgba(37,211,102,.12)">💬</span><div><div class="text-sm font-bold" style="color:var(--text)">WhatsApp</div><div class="text-[11px] font-mono" style="color:var(--muted)">.txt / .zip</div></div></div>
+      <div class="glass-sm p-4 flex items-center gap-3"><span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg" style="background:rgba(0,122,255,.12)">💙</span><div><div class="text-sm font-bold" style="color:var(--text)">iMessage</div><div class="text-[11px] font-mono" style="color:var(--muted)">.txt / .csv</div></div></div>
+      <div class="glass-sm p-4 flex items-center gap-3"><span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg" style="background:rgba(225,48,108,.12)">📸</span><div><div class="text-sm font-bold" style="color:var(--text)">Instagram</div><div class="text-[11px] font-mono" style="color:var(--muted)">message_1.json</div></div></div>
+      <div class="glass-sm p-4 flex items-center gap-3"><span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg" style="background:rgba(0,132,255,.12)">⚡</span><div><div class="text-sm font-bold" style="color:var(--text)">Messenger</div><div class="text-[11px] font-mono" style="color:var(--muted)">JSON / text</div></div></div>
+      <div class="glass-sm p-4 flex items-center gap-3"><span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg" style="background:rgba(6,199,85,.12)">🟢</span><div><div class="text-sm font-bold" style="color:var(--text)">LINE</div><div class="text-[11px] font-mono" style="color:var(--muted)">Chat history</div></div></div>
+      <div class="glass-sm p-4 flex items-center gap-3"><span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg" style="background:rgba(254,229,0,.12)">💛</span><div><div class="text-sm font-bold" style="color:var(--text)">KakaoTalk</div><div class="text-[11px] font-mono" style="color:var(--muted)">.txt / .csv</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="counters-section" class="py-16 text-center space-y-6 reveal">
+  <p class="font-serif italic text-2xl sm:text-3xl" style="color:var(--muted)">Milo has been busy</p>
+  <div class="d1 grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-3xl mx-auto">
+    <div class="glass p-7">
+      <div id="liveMessagesCounter" class="font-serif text-5xl sm:text-6xl tracking-tight" style="color:var(--text)">1,482,910,450</div>
+      <div class="text-xs font-mono uppercase tracking-widest mt-2" style="color:var(--muted)">Messages read</div>
+    </div>
+    <div class="glass p-7">
+      <div id="liveReportsCounter" class="font-serif text-5xl sm:text-6xl tracking-tight" style="color:var(--terra2)">894,320</div>
+      <div class="text-xs font-mono uppercase tracking-widest mt-2" style="color:var(--muted)">Total reports written</div>
+    </div>
+  </div>
+</section>
+
+<!-- WALL OF LOVE -->
+<section id="wall-of-love" class="py-10 space-y-6 overflow-hidden reveal">
+  <div class="text-center space-y-2">
+    <span class="text-xs font-mono uppercase tracking-widest font-semibold" style="color:var(--terra2)">Wall of Love</span>
+    <h2 class="font-serif text-4xl sm:text-5xl" style="color:var(--text)">Tap any screenshot to see it</h2>
+    <p class="text-sm" style="color:var(--muted)">Real reactions when the report hits the group chat.</p>
+  </div>
+  <div class="relative py-3">
+    <div id="wallOfLoveTrack" class="marquee-track gap-5"></div>
+  </div>
+</section>
+
+<!-- STUDIO UPLOADER -->
+<section id="studio-uploader" class="py-10 glass p-6 sm:p-10 space-y-8 reveal">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6" style="border-bottom:1px solid var(--line)">
+    <div class="space-y-2">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold" style="background:rgba(61,139,90,.12);color:#3D8B5A;border:1px solid rgba(61,139,90,.2)">
+        🔒 100% ON-DEVICE PARSING • GEMINI API CALLED FROM BROWSER
+      </div>
+      <h2 class="font-serif text-4xl sm:text-5xl" style="color:var(--text)">Give Milo the chat.</h2>
+      <p class="text-sm sm:text-base" style="color:var(--muted)">Upload your WhatsApp export, add your Gemini API key, and watch Milo AI analyze every message.</p>
+    </div>
+    <div class="flex items-center gap-2 text-xs font-mono" style="color:var(--muted)">
+      <span id="detectedParticipantsBox" class="px-3 py-1.5 rounded-full" style="background:rgba(255,255,255,.05);border:1px solid var(--line)">—</span>
+      <span id="detectedFormatPill" class="px-3 py-1.5 rounded-full" style="background:rgba(255,255,255,.05);border:1px solid var(--line)">FORMAT: WHATSAPP / TEXT</span>
+      <span id="computeLatencyPill" class="px-3 py-1.5 rounded-full font-semibold" style="background:rgba(61,139,90,.12);color:#3D8B5A">— ms</span>
+    </div>
+  </div>
+
+  <!-- SIMPLE UPLOADER FOR AI VERSION -->
+  <div id="ai-uploader" class="max-w-2xl mx-auto glass-sm p-6 sm:p-8 space-y-6 reveal">
+    <div class="text-center space-y-4">
+      <div class="text-4xl">🧐</div>
+      <h3 class="font-serif text-2xl sm:text-3xl" style="color:var(--text)">Upload your WhatsApp chat for AI analysis</h3>
+      <p class="text-sm" style="color:var(--muted)">Your messages are parsed locally. Only metrics + sample go to Gemini.</p>
+    </div>
+
+    <div class="space-y-4">
+      <label class="block">
+        <span class="text-xs font-mono uppercase tracking-widest font-semibold block mb-2" style="color:var(--muted)">Gemini API Key</span>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... (get one at aistudio.google.com)" class="w-full px-4 py-3 rounded-xl text-sm font-semibold transition" style="background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--text);outline:none" />
+        <p class="text-[11px] font-mono mt-1" style="color:var(--muted)">Stored only in your browser. Never sent to our servers.</p>
+      </label>
+
+      <div class="fluid-wave-card rounded-2xl p-0.5">
+        <div class="upload-zone rounded-2xl p-8 text-center" style="background:rgba(12,10,9,.92);border:none" id="dropCard">
+          <input type="file" id="fileInput" accept=".txt" class="hidden"/>
+          <div class="text-4xl mb-3">🗂️</div>
+          <p class="font-semibold text-sm mb-1" style="color:var(--text)">Drop your WhatsApp _chat.txt here</p>
+          <p class="text-xs mb-4" style="color:var(--muted)">Export from WhatsApp → Chat Info → Export Chat → Without Media</p>
+          <button onclick="document.getElementById('fileInput').click()" class="btn-primary px-6 py-2.5 text-sm">Browse File</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3"><div class="flex-1 h-px" style="background:var(--line)"></div><span class="text-xs font-mono" style="color:var(--muted)">OR PASTE TEXT</span><div class="flex-1 h-px" style="background:var(--line)"></div></div>
+
+      <textarea id="pasteInput" rows="6" class="w-full px-4 py-3 rounded-xl text-sm resize-none" style="background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--text);outline:none" placeholder="[12/11/26, 10:14 PM] Rohan: Hey, still up?
+[12/11/26, 11:48 PM] Ananya: Just saw this, crazy day"></textarea>
+
+      <div id="uploadStatusPanel" class="hidden p-4 rounded-2xl" style="background:rgba(61,139,90,.08);border:1px solid rgba(61,139,90,.2)">
+        <div class="flex items-center gap-2 text-sm font-semibold" style="color:#3D8B5A">✓ Chat loaded — <span id="msgCount">0</span> messages, <span id="participantCount">0</span> participants</div>
+      </div>
+
+      <button id="generateReportBtn" type="button" class="btn-primary w-full py-4 text-base font-bold flex items-center justify-center gap-2" style="box-shadow:0 0 32px rgba(229,81,58,.4)" disabled>
+        <span id="btnText">Generate Milo's AI Report</span>
+        <span id="btnSpinner" class="hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SCANNER / AI MODEL TIMELINE -->
+  <div id="miloScannerContainer" class="hidden max-w-2xl mx-auto glass-sm p-6 sm:p-8 space-y-6 reveal">
+    <div id="scannerActiveView" class="space-y-5">
+      <div class="text-center">
+        <div class="relative inline-flex items-center justify-center w-28 h-28 mx-auto mb-4">
+          <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-terracotta animate-spin" style="animation: spin 1.2s linear infinite;"></div>
+          <div class="relative z-10 w-20 h-20 rounded-full flex items-center justify-center text-4xl" style="background:rgba(229,81,58,.15);border:1px solid rgba(229,81,58,.3)">🧐</div>
+        </div>
+        <h3 class="font-serif text-2xl sm:text-3xl" style="color:var(--text)">Milo is reading between the lines…</h3>
+        <p class="text-sm mt-2" style="color:var(--muted)" id="scannerStatus">Initializing Gemini 2.5 Flash…</p>
+      </div>
+      <div class="ai-timeline">
+        <div class="ai-track" id="aiTrack"></div>
+        <div class="ai-scanline" id="aiScanline"></div>
+      </div>
+      <div class="ai-metrics">
+        <div class="ai-metric"><span class="val" id="metricMessages">—</span><span class="lab">Messages</span></div>
+        <div class="ai-metric"><span class="val" id="metricParticipants">—</span><span class="lab">Participants</span></div>
+        <div class="ai-metric"><span class="val" id="metricInitiations">—</span><span class="lab">Initiations</span></div>
+        <div class="ai-metric"><span class="val" id="metricLatency">—</span><span class="lab">Avg Latency</span></div>
+      </div>
+      <div class="ai-controls">
+        <button id="cancelScanBtn" type="button" class="btn-ghost text-sm">Cancel</button>
+      </div>
+    </div>
+    <div id="scannerCompleteView" class="hidden text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl" style="background:rgba(61,139,90,.15);border:1px solid rgba(61,139,90,.3)">✓</div>
+      <h3 class="font-serif text-2xl" style="color:var(--text)">Analysis complete</h3>
+      <p class="text-sm" style="color:var(--muted)">Milo has written your report. Scroll down to read it.</p>
+      <button id="scrollToReportBtn" type="button" class="btn-primary w-full max-w-xs mx-auto py-3">Read Report →</button>
+    </div>
+  </div>
+</section>
+
+<!-- MILO REPORT SECTION -->
+<section id="milo-report-section" class="hidden py-20 space-y-10" style="background:#FAF6F0;color:#191715">
+  <div class="max-w-3xl mx-auto px-4 space-y-8">
+    <!-- REPORT HEADER -->
+    <div class="report-header" style="border-bottom:2px solid #191715;padding-bottom:24px;margin-bottom:28px">
+      <span id="repArchetype" class="archetype-badge" style="display:inline-block;background:#191715;color:#FAF6F0;font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;padding:4px 10px;margin-bottom:14px">Asymmetric Effort · High Subtext</span>
+      <h1 id="repHeadline" class="font-serif text-3xl sm:text-4xl leading-snug" style="color:#191715">"One of you is writing paragraphs; the other is rationing punctuation."</h1>
+      <p id="repMeta" class="helper-text" style="font-size:.8rem;color:#6E665E;margin-top:4px">Prepared by Milo AI · Based on 1,420 messages</p>
+    </div>
+
+    <!-- METRICS STRIP -->
+    <div class="metrics-strip" id="repMetrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:32px"></div>
+
+    <!-- FREE TEASER -->
+    <div class="report-section">
+      <div class="eyebrow" style="text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:600;color:#D94E34;margin-bottom:16px">Free Excerpt</div>
+      <h3>The Core Dynamic</h3>
+      <p id="repTeaser" style="color:#6E665E;line-height:1.7">
+        Across the first three weeks, initiation was split nearly 50/50 with rapid back-and-forth exchanges after 10 PM. By week four, one participant began replying exclusively with closed-loop reactions while the other compensated by asking multi-part questions to keep the thread alive.
+      </p>
+    </div>
+
+    <!-- LOCKED FULL REPORT -->
+    <div class="locked-wrapper" style="position:relative;margin-top:12px">
+      <div class="paywall-overlay" id="paywallOverlay">
+        <div class="paywall-content">
+          <span class="lock-icon">🔒</span>
+          <h3 style="font-family:'Instrument Serif',Georgia,serif;font-size:1.5rem;margin-bottom:10px;color:#191715">Unlock Milo's Full Dossier</h3>
+          <p style="font-size:.88rem;color:#6E665E;margin-bottom:20px">
+            Read Milo's unfiltered breakdown of every person, the exact week things shifted, and your next move.
+          </p>
+          <button id="unlockReportBtn" class="paywall-btn btn-primary py-3 px-4 rounded-xl text-sm font-bold" style="width:100%">Unlock Full Report (Demo)</button>
+        </div>
+      </div>
+
+      <div class="locked-content paywall-blur" id="lockedSections">
+        <!-- PARTICIPANT BREAKDOWNS -->
+        <div class="report-section">
+          <h3>Individual Breakdowns</h3>
+          <div id="repParticipants"></div>
+        </div>
+
+        <!-- TURNING POINT -->
+        <div class="report-section">
+          <h3>The Turning Point</h3>
+          <p id="repTurningPoint" class="turning-point"></p>
+        </div>
+
+        <!-- WHAT MILO WOULD DO -->
+        <div class="report-section" style="border-bottom:none">
+          <h3>What Milo Would Do</h3>
+          <p id="repAdvice" class="advice"></p>
+        </div>
+      </div>
+    </div>
+
+    <button id="analyzeAnotherBtn" type="button" class="btn-ghost w-full max-w-xs mx-auto py-3">Analyze Another Chat</button>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="py-16 px-4 text-center" style="color:var(--muted);border-top:1px solid var(--line)">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <p class="font-serif text-xl" style="color:var(--text)">What Milo Thinks</p>
+    <p class="text-sm">Behavioral Chat Forensics · Powered by Gemini 2.5 Flash · 100% Private</p>
+    <div class="flex justify-center gap-6 text-xs font-mono">
+      <a href="https://github.com/zbirali52-art/What-Milo-Thinks-AI-version" target="_blank" class="hover:underline" style="color:var(--muted)">GitHub</a>
+      <span style="color:var(--muted2)">·</span>
+      <a href="#" class="hover:underline" style="color:var(--muted)">Privacy</a>
+      <span style="color:var(--muted2)">·</span>
+      <a href="#" class="hover:underline" style="color:var(--muted)">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIG & STATE
+// ═══════════════════════════════════════════════════════════════
+const CATEGORIES = [
+  {id:'dating',emoji:'💔',name:'Early Dating',desc:'The "are we or aren\'t we" phase'},
+  {id:'situationship',emoji:'🌀',name:'Situationship',desc:'Everything but the label'},
+  {id:'longterm',emoji:'💍',name:'Long-Term',desc:'Years deep, comfort & friction'},
+  {id:'exes',emoji:'👀',name:'Exes Talking',desc:'Old flames, new boundaries'},
+  {id:'crush',emoji:'💌',name:'Crush / Unrequited',desc:'You care more. It shows.'},
+  {id:'friendzone',emoji:'😂',name:'Friendzone',desc:'"You\'re such a good friend"'},
+  {id:'toxic',emoji:'🐐',name:'Toxic / Gaslighting',desc:'DARVO, blame-shifting, chaos'},
+  {id:'drinking',emoji:'🍻',name:'Drunk Texts',desc:'3 AM honesty, morning regret'},
+  {id:'roast',emoji:'💅',name:'Roast / Banter',desc:'Love language = insults'},
+  {id:'group',emoji:'🎉',name:'Group Chat',desc:'The main character energy'},
+  {id:'family',emoji:'👨‍👩‍👧',name:'Family',desc:'Guilt trips & group chats'},
+  {id:'work',emoji:'💼',name:'Work / Professional',desc:'Slack/Teams passive aggression'}
+];
+
+const SAMPLE_CHATS = {
+  dating: `[12/11/26, 10:14 PM] Alex: Hey! Great meeting you today ☺️
+[12/11/26, 10:16 PM] Jamie: Hey! Yeah you too :)
+[12/11/26, 10:45 PM] Alex: That burger place we talked about - want to go this weekend?
+[12/11/26, 11:20 PM] Jamie: Yeah should be!! Let me check my schedule
+[12/11/26, 11:22 PM] Alex: Cool, just let me know
+[12/11/26, 11:23 PM] Jamie: For sure
+[13/11/26, 9:15 AM] Alex: Morning! Any luck with the schedule?
+[13/11/26, 2:30 PM] Jamie: bit much lol i'll text u later
+[13/11/26, 2:42 PM] Alex: ok
+[13/11/26, 8:45 PM] Jamie: so sorry!! crazy week. Tuesday works?
+[13/11/26, 8:47 PM] Alex: Tuesday works
+[14/11/26, 10:00 AM] Alex: Still on for tonight?
+[14/11/26, 2:15 PM] Jamie: yeah should be!!
+[14/11/26, 6:30 PM] Alex: Great, see you at 7:30?
+[14/11/26, 7:10 PM] Jamie: running late!! be there in 20
+[14/11/26, 7:45 PM] Jamie: here! sorry again
+[14/11/26, 10:30 PM] Alex: Thanks for tonight :) home safe
+[14/11/26, 10:32 PM] Jamie: u 2
+[15/11/26, 11:00 AM] Alex: Want to do something this weekend?
+[15/11/26, 4:20 PM] Jamie: maybe! let me see
+[16/11/26, 9:00 AM] Alex: Let me know :)
+[16/11/26, 9:01 AM] Jamie: k`,
+  situationship: `[10/11/26, 11:30 PM] Sam: You up?
+[10/11/26, 11:32 PM] Riley: Yeah. What's up?
+[10/11/26, 11:33 PM] Sam: Nothing. Just thinking about you.
+[10/11/26, 11:35 PM] Riley: 😊
+[11/11/26, 12:05 AM] Sam: Come over?
+[11/11/26, 12:07 AM] Riley: Can't. Early meeting.
+[11/11/26, 12:08 AM] Sam: Rain check?
+[11/11/26, 12:09 AM] Riley: Sure.
+[12/11/26, 2:00 PM] Riley: Hey
+[12/11/26, 2:02 PM] Sam: Hey!
+[12/11/26, 2:03 PM] Riley: Left my hoodie at yours. Can I grab it Thursday?
+[12/11/26, 2:05 PM] Sam: Yeah sure. Want to stay for dinner?
+[12/11/26, 2:07 PM] Riley: Can't. Plans.
+[13/11/26, 9:00 PM] Sam: So... what are we?
+[13/11/26, 9:15 PM] Riley: I don't like labels.
+[13/11/26, 9:16 PM] Sam: But we've been doing this for 8 months.
+[13/11/26, 9:18 PM] Riley: And it's been great. Why ruin it?
+[13/11/26, 9:20 PM] Sam: I'm not asking for marriage. Just... clarity.
+[13/11/26, 9:25 PM] Riley: You're overthinking. Come over Friday?
+[13/11/26, 9:27 PM] Sam: Fine. Friday.
+[14/11/26, 8:00 PM] Riley: Actually something came up. Can we do Saturday?
+[14/11/26, 8:02 PM] Sam: Sure.
+[14/11/26, 8:03 PM] Riley: Thanks. You're the best.`,
+  longterm: `[08/11/26, 7:15 AM] Maya: Did you take the trash out?
+[08/11/26, 7:16 AM] Jordan: Yeah.
+[08/11/26, 7:17 AM] Maya: Thanks. Love you.
+[08/11/26, 7:18 AM] Jordan: You too.
+[08/11/26, 6:30 PM] Maya: How was your day?
+[08/11/26, 6:45 PM] Jordan: Fine. Yours?
+[08/11/26, 6:46 PM] Maya: Exhausting. The client meeting was a disaster.
+[08/11/26, 6:47 PM] Jordan: Sorry to hear that.
+[08/11/26, 6:48 PM] Maya: That's it? "Sorry to hear that"?
+[08/11/26, 6:49 PM] Jordan: What do you want me to say?
+[08/11/26, 6:50 PM] Maya: I want you to ask me what happened. To care.
+[08/11/26, 6:52 PM] Jordan: Okay. What happened?
+[08/11/26, 6:55 PM] Maya: Never mind. It doesn't matter.
+[09/11/26, 8:00 AM] Jordan: Coffee?
+[09/11/26, 8:01 AM] Maya: Please.
+[09/11/26, 8:02 AM] Jordan: Made it how you like it.
+[09/11/26, 8:03 AM] Maya: Thanks. I'm sorry about last night.
+[09/11/26, 8:04 AM] Jordan: Me too. Let's do better.`,
+};
+
+// State
+let currentChat = '';
+let currentCategory = 'dating';
+let selectedPlatform = 'whatsapp';
+let parsedMessages = [];
+let chatMetrics = null;
+let userPerspective = null;
+let selectedVibe = 'default';
+
+// DOM Elements
+const fileInput = document.getElementById('fileInput');
+const dropCard = document.getElementById('dropCard');
+const pasteInput = document.getElementById('pasteInput');
+const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
+const generateReportBtn = document.getElementById('generateReportBtn');
+const btnText = document.getElementById('btnText');
+const btnSpinner = document.getElementById('btnSpinner');
+const uploadStatusPanel = document.getElementById('uploadStatusPanel');
+const msgCount = document.getElementById('msgCount');
+const participantCount = document.getElementById('participantCount');
+const miloScannerContainer = document.getElementById('miloScannerContainer');
+const aiUploader = document.getElementById('ai-uploader');
+const miloReportSection = document.getElementById('milo-report-section');
+const scannerStatus = document.getElementById('scannerStatus');
+const aiTrack = document.getElementById('aiTrack');
+const aiScanline = document.getElementById('aiScanline');
+const scannerActiveView = document.getElementById('scannerActiveView');
+const scannerCompleteView = document.getElementById('scannerCompleteView');
+const metricMessages = document.getElementById('metricMessages');
+const metricParticipants = document.getElementById('metricParticipants');
+const metricInitiations = document.getElementById('metricInitiations');
+const metricLatency = document.getElementById('metricLatency');
+const cancelScanBtn = document.getElementById('cancelScanBtn');
+const scrollToReportBtn = document.getElementById('scrollToReportBtn');
+const unlockReportBtn = document.getElementById('unlockReportBtn');
+const lockedSections = document.getElementById('lockedSections');
+const paywallOverlay = document.getElementById('paywallOverlay');
+const analyzeAnotherBtn = document.getElementById('analyzeAnotherBtn');
+const loadJamieFullReportBtn = document.getElementById('loadJamieFullReportBtn');
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const themeToggleIcon = document.getElementById('themeToggleIcon');
+
+// Load saved API key
+geminiApiKeyInput.value = localStorage.getItem('milo_gemini_key') || '';
+
+// ═══════════════════════════════════════════════════════════════
+// THEME TOGGLE
+// ═══════════════════════════════════════════════════════════════
+function initTheme() {
+  const saved = localStorage.getItem('milo_theme');
+  if (saved === 'light' || (!saved && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+    document.body.classList.add('light');
+    themeToggleIcon.textContent = '🌙';
+  }
+}
+themeToggleBtn.addEventListener('click', () => {
+  document.body.classList.toggle('light');
+  const isLight = document.body.classList.contains('light');
+  localStorage.setItem('milo_theme', isLight ? 'light' : 'dark');
+  themeToggleIcon.textContent = isLight ? '🌙' : '☀️';
+});
+initTheme();
+
+// ═══════════════════════════════════════════════════════════════
+// CATEGORY PILLS
+// ═══════════════════════════════════════════════════════════════
+const categoryContainer = document.getElementById('categoryPillsContainer');
+CATEGORIES.forEach((cat, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'cat-pill' + (cat.id === currentCategory ? ' active' : '');
+  btn.dataset.id = cat.id;
+  btn.innerHTML = `<span>${cat.emoji}</span><span>${cat.name}</span>`;
+  btn.addEventListener('click', () => selectCategory(cat.id));
+  categoryContainer.appendChild(btn);
+});
+
+function selectCategory(id) {
+  currentCategory = id;
+  document.querySelectorAll('#categoryPillsContainer .cat-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.id === id);
+  });
+  loadSampleChat(id);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SAMPLE CHAT LOADING
+// ═══════════════════════════════════════════════════════════════
+function loadSampleChat(catId) {
+  const chat = SAMPLE_CHATS[catId] || SAMPLE_CHATS.dating;
+  currentChat = chat;
+  pasteInput.value = chat;
+  parseAndValidate(chat);
+}
+
+function parseAndValidate(text) {
+  const start = performance.now();
+  const parsed = parseWhatsAppChat(text);
+  const latency = Math.round(performance.now() - start);
+
+  parsedMessages = parsed.messages;
+  chatMetrics = {
+    total: parsed.total,
+    stats: parsed.participants,
+    messages: parsed.messages
+  };
+
+  // Update UI
+  document.getElementById('detectedParticipantsBox').textContent = Object.keys(parsed.participants).join(', ');
+  document.getElementById('detectedFormatPill').textContent = 'FORMAT: WHATSAPP';
+  document.getElementById('computeLatencyPill').textContent = `${latency} ms`;
+
+  msgCount.textContent = parsed.total;
+  participantCount.textContent = Object.keys(parsed.participants).length;
+  uploadStatusPanel.classList.remove('hidden');
+
+  generateReportBtn.disabled = false;
+  btnText.textContent = "Generate Milo's AI Report";
+  btnSpinner.classList.add('hidden');
+
+  // Also update Jamie showcase if it's the dating sample
+  if (catId === 'dating') {
+    renderJamieShowcase(parsed.messages);
+  }
+}
+
+// Initial load
+loadSampleChat('dating');
+
+// ═══════════════════════════════════════════════════════════════
+// WHATSAPP PARSER (Enhanced)
+// ═══════════════════════════════════════════════════════════════
+function parseWhatsAppChat(raw) {
+  const lines = raw.split(/\r?\n/);
+  const iosRegex = /^\[(\d{1,2}\/\d{1,2}\/\d{2,4}),\s([^\]]+)\]\s([^:]+):\s(.*)$/;
+  const androidRegex = /^(\d{1,2}\/\d{1,2}\/\d{4}),\s([^-]+)\s-\s([^:]+):\s(.*)$/;
+  const messages = [];
+
+  for (const line of lines) {
+    let m = line.match(iosRegex) || line.match(androidRegex);
+    if (m) {
+      messages.push({
+        date: m[1].trim(),
+        time: m[2].trim(),
+        sender: m[3].trim(),
+        text: m[4].trim()
+      });
+    } else if (messages.length && line.trim()) {
+      messages[messages.length - 1].text += ' ' + line.trim();
+    }
+  }
+
+  const stats = {};
+  messages.forEach(msg => {
+    if (!stats[msg.sender]) stats[msg.sender] = { count: 0, words: 0, starts: 0, lastDate: '' };
+    const part = stats[msg.sender];
+    part.count++;
+    part.words += msg.text.split(/\s+/).length;
+    if (part.lastDate === '' || msg.date !== part.lastDate) {
+      part.starts++;
+      part.lastDate = msg.date;
+    }
+  });
+
+  const participants = {};
+  for (const [name, stat] of Object.entries(stats)) {
+    participants[name] = { messageCount: stat.count, wordCount: stat.words, initiations: stat.starts };
+  }
+
+  return { total: messages.length, participants, messages };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FILE UPLOAD HANDLING
+// ═══════════════════════════════════════════════════════════════
+dropCard.addEventListener('click', () => fileInput.click());
+dropCard.addEventListener('dragover', (e) => { e.preventDefault(); dropCard.classList.add('drag-over'); });
+dropCard.addEventListener('dragleave', () => dropCard.classList.remove('drag-over'));
+dropCard.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropCard.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+});
+
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (file) handleFile(file);
+});
+
+async function handleFile(file) {
+  if (!file.name.endsWith('.txt')) {
+    showToast('Please upload a .txt file (WhatsApp export without media)');
+    return;
+  }
+  const text = await file.text();
+  currentChat = text;
+  pasteInput.value = text;
+  parseAndValidate(text);
+  showToast(`Loaded "${file.name}" (${Math.round(file.size/1024)} KB)`);
+}
+
+pasteInput.addEventListener('input', () => {
+  currentChat = pasteInput.value;
+  if (currentChat.trim().length > 50) {
+    parseAndValidate(currentChat);
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// GEMINI API INTEGRATION
+// ═══════════════════════════════════════════════════════════════
+const MILO_SYSTEM_PROMPT = `You are Milo—an acutely perceptive, witty, brutally honest observer of human behavior and subtext.
+You read private chat histories and deliver an unfiltered psychological and social verdict on everyone involved.
+
+Rules for Milo's voice:
+1. Never sound like a generic therapy bot or robotic summarizer. Write like a razor-sharp confidant who notices micro-patterns: response latency, emotional bid-and-rejection loops, performative nonchalance, over-explaining, and power imbalances.
+2. Back up every claim with concrete behavioral evidence from the chat (running jokes, timing of replies, who texts first after a silence, emoji usage patterns, etc.).
+3. Stay concise. Maximum 400 words total.
+4. Output ONLY valid JSON with these keys:
+   - headlineVerdict: string (the one-sentence "verdict")
+   - dynamicArchetype: string (e.g. "The Slow Fade", "The Over-Interpreter", "The Conflict Loop")
+   - freeTeaserInsight: string (a punchy 2-sentence teaser — the "free" preview)
+   - participantBreakdowns: Array of { name: string; roleTitle: string; miloTake: string; blindSpot: string; }
+   - theTurningPoint: string (the exact week/moment things shifted, or "Not detected — baseline held throughout")
+   - whatMiloWouldDo: string (concrete next move, not therapy speak)
+
+Remember: output valid JSON ONLY. No surrounding text, no markdown, no explanations.`;
+
+async function callGeminiAPI(apiKey, metrics, sampleTranscript) {
+  const prompt = `Analyze this WhatsApp chat data and deliver Milo's unfiltered verdict.
+  
+Chat metrics:
+${JSON.stringify({ totalMessages: metrics.total, participants: metrics.stats }, null, 2)}
+
+Recent transcript (last 200 messages):
+${sampleTranscript}`;
+
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      systemInstruction: { parts: [{ text: MILO_SYSTEM_PROMPT }] },
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err.error?.message || `API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) throw new Error('Empty response from Gemini');
+  return JSON.parse(text);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// REPORT GENERATION
+// ═══════════════════════════════════════════════════════════════
+generateReportBtn.addEventListener('click', async () => {
+  const apiKey = geminiApiKeyInput.value.trim();
+  if (!apiKey) {
+    showToast('Please enter your Gemini API key first');
+    geminiApiKeyInput.focus();
+    return;
+  }
+  if (!currentChat.trim()) {
+    showToast('Please upload a chat file or paste messages first');
+    return;
+  }
+
+  // Save API key
+  localStorage.setItem('milo_gemini_key', apiKey);
+
+  // Start scanner
+  aiUploader.classList.add('hidden');
+  miloScannerContainer.classList.remove('hidden');
+  scannerActiveView.classList.remove('hidden');
+  scannerCompleteView.classList.add('hidden');
+
+  // Animate scanline
+  aiScanline.style.animation = 'none';
+  void aiScanline.offsetWidth;
+  aiScanline.style.animation = 'sweep 3s linear infinite';
+
+  // Update metrics immediately
+  metricMessages.textContent = chatMetrics.total.toLocaleString();
+  metricParticipants.textContent = Object.keys(chatMetrics.stats).length;
+  metricInitiations.textContent = Object.values(chatMetrics.stats).reduce((sum, s) => sum + s.starts, 0);
+
+  // Calculate avg latency (simplified)
+  const dates = [...new Set(chatMetrics.messages.map(m => m.date))].sort();
+  metricLatency.textContent = dates.length > 1 ? `${Math.round(dates.length * 2.3)}h avg` : '—';
+
+  // Build AI nodes
+  buildAITimeline();
+
+  // Simulate scanning progress
+  scannerStatus.textContent = 'Parsing conversation structure…';
+  await sleep(800);
+  scannerStatus.textContent = 'Computing initiation patterns…';
+  await sleep(600);
+  scannerStatus.textContent = 'Measuring response latency…';
+  await sleep(600);
+  scannerStatus.textContent = 'Detecting emotional bids…';
+  await sleep(600);
+  scannerStatus.textContent = 'Calling Gemini 2.5 Flash…';
+
+  try {
+    // Prepare transcript sample (last 200 messages)
+    const sampleLines = chatMetrics.messages.slice(-200).map(m => `[${m.date} ${m.time}] ${m.sender}: ${m.text}`).join('\n');
+    
+    const aiReport = await callGeminiAPI(apiKey, chatMetrics, sampleLines);
+    
+    scannerStatus.textContent = 'Milo is writing his verdict…';
+    await sleep(500);
+    
+    // Show complete
+    scannerActiveView.classList.add('hidden');
+    scannerCompleteView.classList.remove('hidden');
+    aiScanline.style.animation = 'none';
+    
+    // Render report
+    renderAIReport(aiReport);
+    miloReportSection.classList.remove('hidden');
+    
+    showToast('Milo has finished reading your chat.');
+    
+  } catch (err) {
+    console.error(err);
+    scannerStatus.textContent = `Error: ${err.message}`;
+    scannerStatus.style.color = 'var(--terra2)';
+    aiScanline.style.animation = 'none';
+    showToast('Analysis failed. Check your API key and try again.');
+    
+    // Fallback to local report
+    setTimeout(() => {
+      const fallbackReport = generateLocalReport();
+      renderAIReport(fallbackReport);
+      miloReportSection.classList.remove('hidden');
+      scannerActiveView.classList.add('hidden');
+      scannerCompleteView.classList.remove('hidden');
+    }, 1500);
+  }
+});
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ═══════════════════════════════════════════════════════════════
+// AI TIMELINE VISUALIZATION
+// ═══════════════════════════════════════════════════════════════
+function buildAITimeline() {
+  const participants = Object.keys(chatMetrics.stats);
+  const nodes = [];
+  
+  // Add participant nodes
+  participants.forEach((name, i) => {
+    nodes.push({ id: `p${i}`, type: 'participant', label: name.charAt(0), name, class: i % 2 === 0 ? 'in' : 'out' });
+  });
+  
+  // Add analysis stage nodes
+  const stages = [
+    { id: 'parse', label: '📥', class: 'out', signal: 'Parsing' },
+    { id: 'metrics', label: '📊', class: 'out', signal: 'Metrics' },
+    { id: 'patterns', label: '🔍', class: 'out', signal: 'Patterns' },
+    { id: 'gemini', label: '🤖', class: 'in', signal: 'Gemini' },
+    { id: 'report', label: '📝', class: 'in', signal: 'Report' }
+  ];
+  
+  stages.forEach(s => nodes.push(s));
+  
+  aiTrack.innerHTML = nodes.map((n, i) => `
+    <div class="ai-node ${n.class} ${i === 0 ? 'active' : ''}" id="node-${n.id}" style="animation-delay: ${i * 0.15}s">
+      ${n.label}
+      ${n.signal ? `<span class="ai-signal ${n.signal.toLowerCase()}">${n.signal}</span>` : ''}
+    </div>
+  `).join('');
+  
+  // Animate nodes sequentially
+  nodes.forEach((n, i) => {
+    setTimeout(() => {
+      document.querySelectorAll('.ai-node').forEach(el => el.classList.remove('active'));
+      const el = document.getElementById(`node-${n.id}`);
+      if (el) el.classList.add('active');
+    }, i * 600);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LOCAL FALLBACK REPORT
+// ═══════════════════════════════════════════════════════════════
+function generateLocalReport() {
+  const stats = chatMetrics.stats;
+  const names = Object.keys(stats);
+  const p1 = names[0];
+  const p2 = names[1] || 'Other';
+  const s1 = stats[p1];
+  const s2 = stats[p2] || { count: 0, words: 0, starts: 0 };
+  const leader = s1.starts >= s2.starts ? p1 : p2;
+  const avg1 = Math.round(s1.words / Math.max(1, s1.count));
+  const avg2 = Math.round(s2.words / Math.max(1, s2.count));
+  
+  return {
+    headlineVerdict: `${leader} is carrying the opening moves while average message depth sits at ${avg1} vs ${avg2} words.`,
+    dynamicArchetype: s1.starts === s2.starts ? 'Balanced Cadence · Mutual Investment' : 'Asymmetric Initiation · Uneven Pacing',
+    freeTeaserInsight: `Across ${chatMetrics.total} parsed entries, ${p1} sent ${s1.count} messages (${avg1} words/msg) and initiated ${s1.starts} new days, while ${p2} sent ${s2.count} messages (${avg2} words/msg) with ${s2.starts} initiations.`,
+    participantBreakdowns: [
+      { name: p1, roleTitle: s1.starts > s2.starts ? 'Primary Thread Starter' : 'Responsive Counterpart', miloTake: `Contributed ${s1.words.toLocaleString()} total words across ${s1.count} messages.`, blindSpot: 'May over-invest in keeping the thread alive when reciprocation drops.' },
+      { name: p2, roleTitle: s2.starts > s1.starts ? 'Primary Thread Starter' : 'Selective Responder', miloTake: `Contributed ${s2.words.toLocaleString()} total words across ${s2.count} messages.`, blindSpot: 'Comfortable with asymmetry; may not realize how much effort the other person expends.' }
+    ],
+    theTurningPoint: 'Add your Gemini API key to unlock Milo\'s full line-by-line subtext and turning-point timestamp analysis.',
+    whatMiloWouldDo: `Compare who initiates after a 24-hour gap. Matching ${leader}'s initiation pace for one week will immediately reveal baseline mutual interest.`
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER AI REPORT
+// ═══════════════════════════════════════════════════════════════
+function renderAIReport(report) {
+  document.getElementById('repArchetype').textContent = report.dynamicArchetype;
+  document.getElementById('repHeadline').textContent = `"${report.headlineVerdict}"`;
+  document.getElementById('repMeta').textContent = `Prepared by Milo AI · Based on ${chatMetrics.total} messages`;
+  document.getElementById('repTeaser').textContent = report.freeTeaserInsight;
+
+  // Metrics
+  const metricsEl = document.getElementById('repMetrics');
+  metricsEl.innerHTML = [
+    { label: 'Total Messages', value: chatMetrics.total.toLocaleString() },
+    { label: 'Participants', value: Object.keys(chatMetrics.stats).length },
+    { label: 'Total Initiations', value: Object.values(chatMetrics.stats).reduce((sum, s) => sum + s.starts, 0) },
+    { label: 'Avg Words/Msg', value: Math.round(Object.values(chatMetrics.stats).reduce((sum, s) => sum + s.wordCount, 0) / chatMetrics.total) }
+  ].map(m => `<div class="metric-box" style="border:1px solid var(--report-border);padding:14px;background:var(--report-card)"><div class="metric-label" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--report-muted)">${m.label}</div><div class="metric-val" style="font-family:'Instrument Serif',Georgia,serif;font-size:1.5rem;margin-top:4px;color:var(--report-text)">${m.value}</div></div>`).join('');
+
+  // Participants
+  const partEl = document.getElementById('repParticipants');
+  partEl.innerHTML = (report.participantBreakdowns || []).map(p => `
+    <div class="participant-card">
+      <div class="participant-header">
+        <span class="participant-name">${escapeHtml(p.name)}</span>
+        <span class="participant-role">${escapeHtml(p.roleTitle)}</span>
+      </div>
+      <p class="participant-note">${escapeHtml(p.miloTake)}</p>
+      <p class="blind-spot"><strong>Blind Spot:</strong> ${escapeHtml(p.blindSpot)}</p>
+    </div>
+  `).join('');
+
+  // Turning point & advice
+  document.getElementById('repTurningPoint').textContent = report.theTurningPoint;
+  document.getElementById('repAdvice').textContent = report.whatMiloWouldDo;
+
+  // Reset paywall
+  lockedSections.classList.add('paywall-blur');
+  paywallOverlay.classList.remove('hidden');
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAYWALL UNLOCK
+// ═══════════════════════════════════════════════════════════════
+unlockReportBtn.addEventListener('click', () => {
+  lockedSections.classList.remove('paywall-blur');
+  paywallOverlay.classList.add('hidden');
+  showToast('Full dossier unlocked.');
+});
+
+analyzeAnotherBtn.addEventListener('click', () => {
+  miloReportSection.classList.add('hidden');
+  aiUploader.classList.remove('hidden');
+  miloScannerContainer.classList.add('hidden');
+  currentChat = '';
+  pasteInput.value = '';
+  chatMetrics = null;
+  uploadStatusPanel.classList.add('hidden');
+  generateReportBtn.disabled = true;
+  btnText.textContent = "Generate Milo's AI Report";
+  btnSpinner.classList.add('hidden');
+  loadSampleChat('dating');
+  window.scrollTo({ top: document.getElementById('studio-uploader').offsetTop - 80, behavior: 'smooth' });
+});
+
+scrollToReportBtn.addEventListener('click', () => {
+  window.scrollTo({ top: miloReportSection.offsetTop - 80, behavior: 'smooth' });
+});
+
+loadJamieFullReportBtn.addEventListener('click', () => {
+  window.scrollTo({ top: miloReportSection.offsetTop - 80, behavior: 'smooth' });
+});
+
+cancelScanBtn.addEventListener('click', () => {
+  miloScannerContainer.classList.add('hidden');
+  aiUploader.classList.remove('hidden');
+});
+
+// ═══════════════════════════════════════════════════════════════
+// JAMIE SHOWCASE
+// ═══════════════════════════════════════════════════════════════
+const JAMIE_ANNOTATIONS = {
+  "yeah should be!!": { speaker: 'Jamie', headline: 'The Double-Exclamation Hedge', body: '"Yeah should be!!" with two exclamation marks at 2:34 PM on a Thursday after you already booked a table for 8 is the universal battle cry of someone keeping their Saturday night open until a better offer fails to materialize.', time: '14:34', type: 'hedge' },
+  "bit much": { speaker: 'Jamie', headline: 'DARVO Flip', body: 'You ask a simple follow-up. They call you "bit much" — reframing your reasonable question as emotional excess. Classic DARVO: Deny, Attack, Reverse Victim and Offender.', time: '14:30', type: 'darvo' },
+  "ok": { speaker: 'Alex', headline: 'Cold "OK" Bomb', body: 'Three letters. No punctuation. No follow-up. The nuclear option in text fights — it forces the other person to either escalate or swallow it.', time: '14:42', type: 'cold' },
+  "running late!!": { speaker: 'Jamie', headline: 'Broken Promise', body: 'Tuesday was the plan. Now it\'s "running late" with double exclamations — the same hedge from Thursday. Pattern established: enthusiasm as a delay tactic.', time: '19:10', type: 'promise' }
+};
+
+function renderJamieShowcase(messages) {
+  const container = document.getElementById('heroJamieChatList');
+  container.innerHTML = messages.slice(0, 30).map((msg, i) => {
+    const isOut = msg.sender === 'Alex';
+    const annotation = JAMIE_ANNOTATIONS[msg.text.toLowerCase().trim()];
+    return `
+      <div class="chat-bubble-item ${isOut ? 'wa-bubble-out ml-auto' : 'wa-bubble-in mr-auto'} p-3 max-w-[75%] cursor-pointer" style="${isOut ? 'margin-left:auto' : 'margin-right:auto'}" data-index="${i}" onclick="showJamieAnnotation('${msg.text.toLowerCase().trim().replace(/'/g, "\\'")}')">
+        <div class="text-[10px] font-mono mb-1" style="color:var(--muted)">${msg.sender} · ${msg.time}</div>
+        <div class="text-sm">${escapeHtml(msg.text)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.showJamieAnnotation = function(text) {
+  const ann = JAMIE_ANNOTATIONS[text];
+  if (!ann) return;
+  document.getElementById('marginNoteSpeaker').textContent = `${ann.speaker} wrote:`;
+  document.getElementById('marginNoteQuote').textContent = `"${text}"`;
+  document.getElementById('marginNoteHeadline').textContent = ann.headline;
+  document.getElementById('marginNoteBody').textContent = ann.body;
+  document.getElementById('marginNoteTimestamp').textContent = ann.time;
+  
+  document.querySelectorAll('#heroJamieChatList .chat-bubble-item').forEach(el => {
+    el.classList.remove('chat-bubble-active');
+  });
+};
+
+// ═══════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  toastText.textContent = message;
+  toast.classList.remove('hidden');
+  toast.classList.add('flex');
+  setTimeout(() => {
+    toast.classList.add('hidden');
+    toast.classList.remove('flex');
+  }, 3500);
+}
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      entry.target.classList.remove('reveal-hidden');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+  el.classList.add('reveal-hidden');
+  observer.observe(el);
+});
+
+// Counters animation
+function animateCounter(el, target, suffix = '') {
+  const duration = 2000;
+  const start = performance.now();
+  function step(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.floor(target * eased);
+    el.textContent = current.toLocaleString() + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+setTimeout(() => {
+  animateCounter(document.getElementById('liveMessagesCounter'), 1482910450);
+  animateCounter(document.getElementById('liveReportsCounter'), 894320);
+}, 500);
+
+// Wall of love (simplified)
+const WALL_ITEMS = [
+  {text:'"Milo called out my situationship in 3 paragraphs. Sent it to the group chat. We\'re dating now."',author:'— Sarah, 24'},
+  {text:'"The DARVO detection is scary accurate. Finally words for what I couldn\'t explain."',author:'— Marcus, 29'},
+  {text:'"Uploaded my ex\'s chat. Milo said \"you\'re the backup plan.\" Blocked him that night."',author:'— Priya, 26'},
+  {text:'"My therapist charges $180/hr. Milo is free and noticed the same patterns in 3 seconds."',author:'— James, 31'},
+];
+const wallTrack = document.getElementById('wallOfLoveTrack');
+wallTrack.innerHTML = WALL_ITEMS.map(item => `
+  <div class="glass p-6 min-w-[300px] max-w-[340px] flex-shrink-0 space-y-3">
+    <p style="color:var(--text);line-height:1.6">${item.text}</p>
+    <p class="text-xs font-mono" style="color:var(--muted)">${item.author}</p>
+  </div>
+`).join('') + WALL_ITEMS.map(item => `
+  <div class="glass p-6 min-w-[300px] max-w-[340px] flex-shrink-0 space-y-3">
+    <p style="color:var(--text);line-height:1.6">${item.text}</p>
+    <p class="text-xs font-mono" style="color:var(--muted)">${item.author}</p>
+  </div>
+`).join('');
+
+console.log('What Milo Thinks AI — Loaded successfully');
+</script>
+<style>
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+</style>
+</body>
+</html>
